@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حجز مواعيد مناقشة المشاريع</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="wrap">
+      <h1>نظام حجز مواعيد مناقشة المشاريع النهائية</h1>
+      <p>مساق تصميم وإدارة مواقع الإنترنت 1 - نظم المعلومات الإدارية</p>
+    </div>
+  </header>
+
+  <main class="wrap main-area">
+
+    <!-- أزرار التنقل السريع -->
+    <div class="steps">
+      <button type="button" class="step active" id="nav-1" onclick="goStep(1)">المساق</button>
+      <button type="button" class="step" id="nav-2" onclick="goStep(2)" disabled>المحاضر</button>
+      <button type="button" class="step" id="nav-3" onclick="goStep(3)" disabled>اليوم</button>
+      <button type="button" class="step" id="nav-4" onclick="goStep(4)" disabled>الموعد</button>
+      <button type="button" class="step bookings-tab" id="nav-5" onclick="goStep(5)">الحجوزات</button>
+      <button type="button" class="step settings-tab" id="nav-6" onclick="goStep(6)">الإعدادات</button>
+    </div>
+
+    <div id="msgBox" class="msg hidden"></div>
+
+    <!-- المرحلة 1 -->
+    <section id="step1" class="panel">
+      <h2>اختر المساق</h2>
+      <p class="hint">اختر المساق أو الفرع المناسب لمناقشة مشروعك.</p>
+      <div id="coursesDiv" class="grid"></div>
+    </section>
+
+    <!-- المرحلة 2 -->
+    <section id="step2" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>اختر المحاضر</h2>
+          <p id="courseText" class="hint"></p>
+        </div>
+        <button type="button" class="btn-back" onclick="goStep(1)">زر المساق</button>
+      </div>
+      <div id="lecturersDiv" class="grid"></div>
+    </section>
+
+    <!-- المرحلة 3 -->
+    <section id="step3" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>اختر يوم المناقشة</h2>
+          <p id="lecturerText" class="hint"></p>
+        </div>
+        <button type="button" class="btn-back" onclick="goStep(2)">زر المحاضر</button>
+      </div>
+      <div id="daysDiv" class="grid"></div>
+    </section>
+
+    <!-- المرحلة 4 -->
+    <section id="step4" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>اختر وقت المناقشة</h2>
+          <p id="dayText" class="hint"></p>
+        </div>
+        <button type="button" class="btn-back" onclick="goStep(3)">زر اليوم</button>
+      </div>
+
+      <div class="booking-box">
+        <div class="slots-col">
+          <div class="slots-top">
+            <span id="slotsTitle">الفترات الزمنية</span>
+            <div class="legend">
+              <i class="l-free">متاح</i>
+              <i class="l-sel">مختار</i>
+              <i class="l-busy">محجوز</i>
+              <i class="l-brk">استراحة</i>
+            </div>
+          </div>
+          <div id="slotsDiv" class="slots"></div>
+        </div>
+
+        <div class="form-col">
+          <p id="chooseNote" class="note">اختر فترة متاحة من الجدول حتى يظهر نموذج الحجز.</p>
+
+          <form id="bookForm" class="hidden" novalidate>
+            <h3>بيانات الطالب</h3>
+
+            <label>الموعد المختار</label>
+            <input type="text" id="timeInput" readonly>
+
+            <label>الاسم الكامل *</label>
+            <input type="text" id="nameInput" required minlength="3" maxlength="100" pattern="^[A-Za-z\u0600-\u06FF\s]+$" placeholder="مثال: أحمد محمد علي">
+            <span class="err" id="errName"></span>
+
+            <label>الرقم الجامعي *</label>
+            <input type="text" id="idInput" required minlength="10" maxlength="10" pattern="^\d{10}$" placeholder="مثال: 2026000001">
+            <span class="err" id="errId"></span>
+
+            <label>البريد الإلكتروني *</label>
+            <input type="email" id="emailInput" required maxlength="100" placeholder="student@example.com">
+            <span class="err" id="errEmail"></span>
+
+            <label>عنوان المشروع *</label>
+            <input type="text" id="projectInput" required minlength="5" maxlength="100" placeholder="مثال: نظام إدارة المكتبة">
+            <span class="err" id="errProject"></span>
+
+            <button type="submit" class="btn-main">تأكيد الحجز</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم الحجوزات المحفوظة -->
+    <section id="step5" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>الحجوزات المحفوظة</h2>
+          <p class="hint">قائمة الحجوزات المخزنة محلياً في المتصفح.</p>
+        </div>
+        <button type="button" class="btn-back" onclick="goStep(1)">العودة للمساقات</button>
+      </div>
+      <div id="bookingsDiv"></div>
+
+      <!-- صندوق تعديل حجز موجود -->
+      <div id="editBox" class="edit-box hidden">
+        <h3>تعديل الحجز</h3>
+        <form id="editForm" onsubmit="saveEditedBooking(event)">
+          <div class="edit-grid">
+            <div>
+              <label>المساق</label>
+              <select id="editCourse" onchange="onEditCourseChange()"></select>
+            </div>
+            <div>
+              <label>المحاضر</label>
+              <select id="editLecturer" onchange="onEditLecturerChange()"></select>
+            </div>
+            <div>
+              <label>اليوم</label>
+              <select id="editDay" onchange="onEditDayChange()"></select>
+            </div>
+            <div>
+              <label>الموعد (فترة متاحة)</label>
+              <select id="editSlot"></select>
+            </div>
+            <div>
+              <label>الاسم الكامل *</label>
+              <input type="text" id="editName" required minlength="3" maxlength="100" pattern="^[A-Za-z\u0600-\u06FF\s]+$">
+              <span class="err" id="editErrName"></span>
+            </div>
+            <div>
+              <label>الرقم الجامعي *</label>
+              <input type="text" id="editId" required minlength="10" maxlength="10" pattern="^\d{10}$">
+              <span class="err" id="editErrId"></span>
+            </div>
+            <div>
+              <label>البريد الإلكتروني *</label>
+              <input type="email" id="editEmail" required maxlength="100">
+              <span class="err" id="editErrEmail"></span>
+            </div>
+            <div>
+              <label>عنوان المشروع *</label>
+              <input type="text" id="editProject" required minlength="5" maxlength="100">
+              <span class="err" id="editErrProject"></span>
+            </div>
+          </div>
+
+          <div class="settings-actions">
+            <button type="submit" class="btn-main">حفظ التعديل</button>
+            <button type="button" class="btn-back" onclick="cancelEditBooking()">إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- قسم تعديل الإعدادات -->
+    <section id="step6" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>تعديل إعدادات الدوام والاستراحة</h2>
+          <p class="hint">عدّلي ساعات العمل، فترة الاستراحة، أو مدة الفترة ثم احفظي.</p>
+        </div>
+        <button type="button" class="btn-back" onclick="goStep(1)">العودة للمساقات</button>
+      </div>
+
+      <form id="settingsForm" class="settings-form" onsubmit="saveSettings(event)">
+        <div class="settings-grid">
+          <div>
+            <label>بداية الدوام</label>
+            <input type="time" id="cfgWorkStart" required>
+          </div>
+          <div>
+            <label>نهاية الدوام</label>
+            <input type="time" id="cfgWorkEnd" required>
+          </div>
+          <div>
+            <label>بداية الاستراحة</label>
+            <input type="time" id="cfgBreakStart" required>
+          </div>
+          <div>
+            <label>نهاية الاستراحة</label>
+            <input type="time" id="cfgBreakEnd" required>
+          </div>
+          <div>
+            <label>مدة الفترة (بالدقائق)</label>
+            <input type="number" id="cfgSlotMinutes" min="5" max="120" required>
+          </div>
+        </div>
+
+        <div class="settings-actions">
+          <button type="submit" class="btn-main">حفظ الإعدادات</button>
+          <button type="button" class="btn-back" onclick="resetSettings()">استعادة الافتراضي</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    تطبيق تعليمي - يتم حفظ الحجوزات محلياً في المتصفح (localStorage)
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
